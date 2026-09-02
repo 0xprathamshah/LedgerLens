@@ -1,0 +1,335 @@
+@import "tailwindcss";
+
+/*
+ * Semantic tokens rather than raw palette utilities.
+ *
+ * Every colour is defined once here in both themes, so components say what a
+ * thing *is* (`bg-surface`, `text-ink-muted`, `border-line`) instead of picking
+ * a shade and then remembering to add a `dark:` twin. Getting that wrong is how
+ * a dashboard ends up with three slightly different greys.
+ *
+ * Status colours are deliberately few and consistent across the app:
+ *   ok      settled, pushed, passing
+ *   warn    needs a human, WARN-severity rules
+ *   danger  failed, rejected, ERROR-severity rules
+ *   info    in flight
+ */
+
+:root {
+  --canvas: #f7f7f8;
+  --surface: #ffffff;
+  --raised: #fbfbfc;
+  --line: #e6e6e9;
+  --line-strong: #d2d2d8;
+  --ink: #17171a;
+  --ink-muted: #64646e;
+  --ink-faint: #9a9aa4;
+
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef2ff;
+  --accent-line: #c7d2fe;
+
+  --ok: #047857;
+  --ok-soft: #ecfdf5;
+  --ok-line: #a7f3d0;
+
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-line: #fde68a;
+
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+  --danger-line: #fecdd3;
+
+  --info: #0369a1;
+  --info-soft: #f0f9ff;
+  --info-line: #bae6fd;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0b0b0d;
+    --surface: #131316;
+    --raised: #1a1a1f;
+    --line: #26262c;
+    --line-strong: #3a3a43;
+    --ink: #ededf0;
+    --ink-muted: #9a9aa6;
+    --ink-faint: #6b6b76;
+
+    --accent: #818cf8;
+    --accent-hover: #a5b4fc;
+    --accent-ink: #16161a;
+    --accent-soft: #1e1b3a;
+    --accent-line: #383166;
+
+    --ok: #34d399;
+    --ok-soft: #052e23;
+    --ok-line: #10603f;
+
+    --warn: #fbbf24;
+    --warn-soft: #2e2206;
+    --warn-line: #6b4a0c;
+
+    --danger: #fb7185;
+    --danger-soft: #360d17;
+    --danger-line: #7c2438;
+
+    --info: #38bdf8;
+    --info-soft: #062c3f;
+    --info-line: #0d5175;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-line: var(--ok-line);
+
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-line: var(--info-line);
+
+  /*
+   * `--font-manrope` and `--font-jakarta` are declared by `next/font` in the
+   * root layout. The fallbacks matter: `next/font` generates a metric-adjusted
+   * local fallback, but if the family ever fails to load these keep the app on
+   * a sane system stack rather than dropping to Times.
+   */
+  --font-sans:
+    var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading:
+    var(--font-manrope), var(--font-jakarta), ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "Roboto Mono",
+    Menlo, Consolas, monospace;
+
+  /*
+   * Registered here rather than hand-written as `.animate-fade-rise`, so
+   * Tailwind emits it as a genuine utility in the utilities layer. A hand-rolled
+   * class of the same name would look identical in JSX and behave differently in
+   * the cascade — it would outrank every utility instead of sitting beside them.
+   */
+  --animate-fade-rise: fade-rise 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/*
+ * Base element styles go in `@layer base` deliberately.
+ *
+ * Tailwind puts utilities in `@layer utilities`, and an *unlayered* rule beats
+ * any layered one no matter the specificity. So a bare `h1 { letter-spacing }`
+ * here would silently defeat every `tracking-tight` in the app, and a bare
+ * `body { background }` would defeat `bg-*`. Inside `base`, these are defaults
+ * that a utility can still override — which is the whole point of having them.
+ */
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    /*
+     * Jakarta's default figures are proportional, which leaves a column of
+     * totals ragged. Tabular figures are the right default for a finance tool.
+     */
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Headings are Manrope by virtue of being headings. Doing it here rather than
+   * per component means a new page cannot forget, and the type scale lives in
+   * one file alongside the colour tokens.
+   *
+   * `text-wrap: balance` stops a two-line heading orphaning a single word; it
+   * degrades to normal wrapping where unsupported.
+   */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+}
+
+/*
+ * Money and identifiers are read as data, not prose: tabular figures keep digits
+ * in vertical columns down a table, which is what makes a wrong total visible at
+ * a glance rather than something you have to work out.
+ */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/*
+ * Motion.
+ *
+ * Two rules, used sparingly. `fade-rise` is for content arriving after a fetch,
+ * so a table does not snap into place; `shimmer` drives the loading skeletons.
+ * Everything else in the app is a CSS `transition` on hover or focus, which is
+ * cheap and interruptible.
+ *
+ * Both animate only `opacity` and `transform`. Animating anything else (height,
+ * top, background-position on a large surface) forces layout or paint on every
+ * frame, which is what makes a dashboard feel sluggish on a laptop that is also
+ * running the extraction worker.
+ */
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/*
+ * Skeleton: a token-coloured block with a highlight sweeping across it. The
+ * sweep is a positioned child moved by `transform`, not a moving gradient
+ * background, so it composites on the GPU.
+ *
+ * In `@layer components` for the same reason the base styles are layered: an
+ * unlayered `.skeleton { border-radius }` would beat a `rounded-full` utility
+ * passed in by a caller, so `<Skeleton className="rounded-full" />` would
+ * silently keep its default corners.
+ */
+@layer components {
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--raised);
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--ink) 6%, transparent),
+      transparent
+    );
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  /*
+   * PDF.js text layer.
+   *
+   * Hand-written rather than importing `pdfjs-dist/web/pdf_viewer.css`, for two
+   * reasons. That stylesheet is unlayered, so it would outrank every Tailwind
+   * utility in the app (the trap this file's header describes) — and it carries
+   * the whole default viewer's chrome, which is exactly what we replaced.
+   *
+   * The layer is a stack of transparent, absolutely-positioned spans that PDF.js
+   * places over the canvas at the same coordinates as the glyphs underneath. It
+   * is invisible and does nothing visually; it exists so text can be selected,
+   * copied and found. `--scale-factor` is set per page by the renderer and is
+   * what PDF.js multiplies its own inline positions by, so it is load-bearing:
+   * without it every span lands in the top-left corner.
+   */
+  .pdf-text-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    line-height: 1;
+    text-size-adjust: none;
+    forced-color-adjust: none;
+    transform-origin: 0 0;
+    /* Above the canvas so it can take a selection, below the page chrome. */
+    z-index: 1;
+  }
+
+  .pdf-text-layer span,
+  .pdf-text-layer br {
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+    /*
+     * The glyphs are already painted on the canvas. These spans exist only to be
+     * selected, so their own ink is fully transparent — `color: transparent`
+     * rather than `opacity: 0`, because an opacity-0 layer cannot be selected in
+     * some engines.
+     */
+    color: transparent;
+  }
+
+  /*
+   * The selection highlight is the one part that must be visible, and it is the
+   * app's accent rather than the browser default so a selection here looks like
+   * a selection anywhere else in LedgerLens.
+   */
+  .pdf-text-layer ::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  /* PDF.js marks glyphs it could not position; they must not intercept clicks. */
+  .pdf-text-layer .endOfContent {
+    position: absolute;
+    inset: 100% 0 0;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /*
+   * The blanket reset above collapses the shimmer to a single 0.01ms pass,
+   * which would leave the highlight parked wherever it landed. Hide it instead
+   * so the skeleton is just a calm block.
+   */
+  .skeleton::after {
+    display: none;
+  }
+}

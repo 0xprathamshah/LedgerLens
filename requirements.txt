@@ -1,0 +1,44 @@
+# LedgerLens — runtime dependencies
+# Install into the venv only:  python -m venv .venv && .\.venv\Scripts\Activate.ps1
+
+# --- Web / API ---
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.17
+sse-starlette>=2.1
+
+# --- Config / models ---
+pydantic>=2.9
+pydantic-settings>=2.6
+orjson>=3.10
+
+# --- Database ---
+sqlalchemy[asyncio]>=2.0.36
+asyncpg>=0.30
+alembic>=1.14
+greenlet>=3.1
+
+# --- HTTP / resilience ---
+httpx>=0.28
+tenacity>=9.0
+
+# --- Auth / crypto ---
+pyjwt[crypto]>=2.10
+cryptography>=44.0
+
+# --- Document parsing ---
+llama-cloud>=0.1.0
+pymupdf>=1.25
+pypdf>=5.1
+
+# --- Matching / text ---
+rapidfuzz>=3.10
+python-dateutil>=2.9
+tiktoken>=0.8
+
+# --- Storage ---
+boto3>=1.35
+
+# --- Observability ---
+structlog>=24.4
+prometheus-client>=0.21

@@ -1,0 +1,59 @@
+[project]
+name = "ledgerlens"
+version = "0.1.0"
+description = "Invoice to QuickBooks Bill automation"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+# Makes `from app...` importable without installing the package.
+pythonpath = ["backend"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --strict-markers"
+markers = [
+    "integration: requires a live database or external service",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["backend", "tools", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF", "ASYNC", "S"]
+ignore = [
+    "E501",   # line length is handled by the formatter
+    "B008",   # FastAPI's Depends() in defaults is the documented idiom
+    "S101",   # asserts are used as internal invariants in the chunker
+    "N818",   # error class names follow the project taxonomy, not the -Error suffix rule
+    "RUF001", # docs use typographic characters (— × −) deliberately
+    "RUF002",
+    "RUF003",
+    "RUF012", # SQLAlchemy declarative attributes are mutable class attrs by design
+]
+
+[tool.ruff.lint.per-file-ignores]
+# C408: test factories build defaults with `dict(...)` then `**overrides`.
+# The keyword form reads better than a literal there and is the whole idiom.
+"tests/**" = ["S", "N806", "C408"]
+"tools/**" = ["S603", "S607"]
+# The claim statement is assembled once at import time from two literal fragments
+# (see `_claim_sql`); nothing user-supplied is ever interpolated, and job types are
+# bound as a query parameter. Ruff cannot see that through the f-string.
+"backend/app/workers/queue.py" = ["S608"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "backend"
+plugins = ["pydantic.mypy"]
+warn_unused_configs = true
+warn_redundant_casts = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+namespace_packages = true
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["llama_cloud.*", "fitz.*", "boto3.*", "botocore.*"]
+ignore_missing_imports = true
